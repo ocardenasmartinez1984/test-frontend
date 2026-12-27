@@ -1,0 +1,45 @@
+# Compiled output
+/dist
+/tmp
+/app-builds
+*.js.map
+*.js
+
+# Dependencies
+/node_modules
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.vscode/*
+
+# Miscellaneous
+/.angular/cache
+/.angular
+/coverage
+/documentation
+/notebooks
+/output
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Angular CLI
+.angular/
+
+# Env
+.env
+.env.*
