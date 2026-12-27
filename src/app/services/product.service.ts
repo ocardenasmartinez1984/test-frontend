@@ -2,19 +2,20 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { environment } from '../../environments/environment';
 import { Product, ProductRequest } from '../models/product';
 
 /**
  * Acceso al microservicio Spring Boot.
  *
- * Las rutas son relativas ("/api/products"). En desarrollo, el proxy de
- * `ng serve` (proxy.conf.json) las reenvía a http://localhost:8080, así el
- * navegador solo ve el origen del frontend y no hay problemas de CORS.
+ * environment.apiUrl es '' en desarrollo: las rutas son relativas y el proxy
+ * de `ng serve` (proxy.conf.json) las reenvía a http://localhost:8080. En
+ * producción apunta al backend desplegado en Render.
  */
 @Injectable({ providedIn: 'root' })
 export class ProductService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/products';
+  private readonly baseUrl = `${environment.apiUrl}/api/products`;
 
   list(): Observable<Product[]> {
     return this.http.get<Product[]>(this.baseUrl);
