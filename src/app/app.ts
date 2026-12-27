@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, WritableSignal } from '@angular/core';
 
 import { Product, ProductRequest } from './models/product';
 import { Message } from './models/message';
@@ -19,14 +19,18 @@ export class App {
   protected readonly messages = signal<Message[]>([]);
   protected readonly messageDraft = signal('');
   protected readonly messageError = signal<string | null>(null);
+  protected readonly messageSuccess = signal<string | null>(null);
 
   protected readonly products = signal<Product[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
+  protected readonly success = signal<string | null>(null);
 
   protected readonly editingId = signal<number | null>(null);
   protected readonly formName = signal('');
   protected readonly formPrice = signal(0);
+
+  private readonly flashTimers = new Map<WritableSignal<string | null>, ReturnType<typeof setTimeout>>();
 
   constructor() {
     this.refresh();
@@ -46,21 +50,26 @@ export class App {
       return;
     }
     this.messageService.send(content).subscribe({
-      next: () => this.messageDraft.set(''),
+      next: () => {
+        this.messageDraft.set('');
+        this.flash(this.messageSuccess, 'Mensaje enviado a Kafka');
+      },
       error: () =>
-        this.messageError.set('No se pudo enviar el mensaje al backend/Kafka'),
+        this.flash(
+          this.messageError,
+          'No se pudo enviar el mensaje al backend/Kafka',
+        ),
     });
   }
 
   protected refresh(): void {
-    this.error.set(null);
     this.productService.list().subscribe({
       next: (products) => {
         this.products.set(products);
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(this.errorMessage(err));
+        this.flash(this.error, this.errorMessage(err), 6000);
         this.loading.set(false);
       },
     });
@@ -73,22 +82,23 @@ export class App {
       price: this.formPrice(),
     };
     if (request.name === '') {
-      this.error.set('El nombre es obligatorio');
+      this.flash(this.error, 'El nombre es obligatorio');
       return;
     }
 
     const editingId = this.editingId();
-    const call =
-      editingId === null
-        ? this.productService.create(request)
-        : this.productService.update(editingId, request);
+    const creating = editingId === null;
+    const call = creating
+      ? this.productService.create(request)
+      : this.productService.update(editingId!, request);
 
     call.subscribe({
       next: () => {
         this.cancelEdit();
+        this.flash(this.success, creating ? 'Producto creado' : 'Producto actualizado');
         this.refresh();
       },
-      error: (err) => this.error.set(this.errorMessage(err)),
+      error: (err) => this.flash(this.error, this.errorMessage(err), 6000),
     });
   }
 
@@ -110,9 +120,10 @@ export class App {
         if (this.editingId() === product.id) {
           this.cancelEdit();
         }
+        this.flash(this.success, `Producto "${product.name}" eliminado`);
         this.refresh();
       },
-      error: (err) => this.error.set(this.errorMessage(err)),
+      error: (err) => this.flash(this.error, this.errorMessage(err), 6000),
     });
   }
 
@@ -122,6 +133,22 @@ export class App {
 
   protected updatePrice(value: string): void {
     this.formPrice.set(Number(value));
+  }
+
+  private flash(
+    target: WritableSignal<string | null>,
+    message: string,
+    durationMs = 4000,
+  ): void {
+    const previous = this.flashTimers.get(target);
+    if (previous) {
+      clearTimeout(previous);
+    }
+    target.set(message);
+    this.flashTimers.set(
+      target,
+      setTimeout(() => target.set(null), durationMs),
+    );
   }
 
   private errorMessage(err: unknown): string {

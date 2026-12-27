@@ -2,8 +2,10 @@
   <h1>Productos</h1>
   <p class="subtitle">Integración Angular con el microservicio Spring Boot (/api/products)</p>
 
-  @if (error(); as message) {
-    <p class="error" role="alert">{{ message }}</p>
+  @if (error(); as errorMessage) {
+    <p class="error" role="alert">{{ errorMessage }}</p>
+  } @if (success(); as successMessage) {
+    <p class="success" role="status">{{ successMessage }}</p>
   }
 
   <form class="product-form" (submit)="onSubmit($event)">
@@ -75,6 +77,8 @@
 
     @if (messageError(); as messageError) {
       <p class="error" role="alert">{{ messageError }}</p>
+    } @if (messageSuccess(); as messageSuccess) {
+      <p class="success" role="status">{{ messageSuccess }}</p>
     }
 
     <form (submit)="sendMessage($event)">
