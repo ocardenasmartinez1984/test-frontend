@@ -1,0 +1,29 @@
+# Control de versión
+.git
+.gitignore
+.gitattributes
+
+# Dependencias y artefactos (se reinstalan/compilan dentro del contenedor)
+node_modules
+dist
+coverage
+
+# Caché de Angular CLI
+.angular
+
+# IDEs y archivos de SO
+.idea
+.vscode
+.DS_Store
+Thumbs.db
+
+# Docs y despliegue (no van al contexto de build)
+README.md
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Logs y secretos locales
+*.log
+.env
+.env.*
