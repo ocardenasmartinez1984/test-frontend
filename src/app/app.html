@@ -67,4 +67,42 @@
       </tbody>
     </table>
   }
+  <section class="messages">
+    <h2>Mensajes (Kafka)</h2>
+    <p class="subtitle">
+      Se publican por POST /api/messages y llegan en vivo por WebSocket desde el topic de Kafka.
+    </p>
+
+    @if (messageError(); as messageError) {
+      <p class="error" role="alert">{{ messageError }}</p>
+    }
+
+    <form (submit)="sendMessage($event)">
+      <label>
+        Mensaje
+        <input
+          type="text"
+          placeholder="Escribe un mensaje…"
+          [value]="messageDraft()"
+          (input)="updateDraft($any($event.target).value)"
+        />
+      </label>
+      <div class="form-actions">
+        <button type="submit">Enviar a Kafka</button>
+      </div>
+    </form>
+
+    @if (messages().length === 0) {
+      <p>Sin mensajes todavía.</p>
+    } @else {
+      <ul class="message-list">
+        @for (message of messages(); track message.timestamp) {
+          <li>
+            <span class="time">{{ message.timestamp | date: 'HH:mm:ss' }}</span>
+            {{ message.content }}
+          </li>
+        }
+      </ul>
+    }
+  </section>
 </main>
