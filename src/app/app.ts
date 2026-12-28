@@ -5,6 +5,7 @@ import { Product, ProductRequest } from './models/product';
 import { Message } from './models/message';
 import { MessageService } from './services/message.service';
 import { ProductService } from './services/product.service';
+import { LoadingService } from './services/loading.service';
 
 @Component({
   selector: 'app-root',
@@ -15,6 +16,10 @@ import { ProductService } from './services/product.service';
 export class App {
   private readonly productService = inject(ProductService);
   private readonly messageService = inject(MessageService);
+  private readonly loadingService = inject(LoadingService);
+
+  /** Cierto mientras hay peticiones HTTP en vuelo: controla la cortina. */
+  protected readonly busy = this.loadingService.busy;
 
   protected readonly messages = signal<Message[]>([]);
   protected readonly messageDraft = signal('');

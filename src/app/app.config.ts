@@ -1,14 +1,16 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
+import { loadingInterceptor } from './interceptors/loading.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     // Cliente HTTP para consumir el microservicio Spring Boot (fetch API).
-    provideHttpClient(withFetch()),
+    // El interceptor de carga activa la cortina mientras hay peticiones en vuelo.
+    provideHttpClient(withFetch(), withInterceptors([loadingInterceptor])),
   ],
 };
