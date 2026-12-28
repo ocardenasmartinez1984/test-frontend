@@ -1,4 +1,6 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal, WritableSignal } from '@angular/core';
+import { TimeoutError } from 'rxjs';
 
 import { Product, ProductRequest } from './models/product';
 import { ProductService } from './services/product.service';
@@ -128,8 +130,16 @@ export class App {
     if (body?.details) {
       return `${body.error ?? 'Error'}: ${Object.values(body.details).join(', ')}`;
     }
-    if (err instanceof Error && err.message.includes('0')) {
-      return 'No se pudo conectar con el backend. ¿Está corriendo en el puerto 8080?';
+    if (err instanceof TimeoutError) {
+      return 'El backend tardó demasiado en responder. '
+        + 'Si es la primera carga, el servicio puede estar despertando; reintenta en unos momentos.';
+    }
+    if (err instanceof HttpErrorResponse) {
+      if (err.status === 0) {
+        return 'No se pudo conectar con el backend o la respuesta tardó demasiado. '
+          + 'En desarrollo, verifica que Spring Boot corra en el puerto 8080.';
+      }
+      return `Error ${err.status}: ${err.statusText || 'petición fallida'}`;
     }
     return body?.error ?? 'Error inesperado';
   }
