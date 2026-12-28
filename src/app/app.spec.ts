@@ -18,10 +18,10 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render the products heading', async () => {
+  it('should render the catalog heading', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Productos');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Catálogo de productos');
   });
 });

@@ -1,77 +1,125 @@
-<main class="container">
-  <h1>Productos</h1>
-  <p class="subtitle">Integración Angular con el microservicio Spring Boot (/api/products)</p>
+<main class="page">
+  <!-- Cabecera -->
+  <header class="hero">
+    <span class="hero-badge">Spring Boot · Angular</span>
+    <h1 class="hero-title">Catálogo de productos</h1>
+    <p class="hero-subtitle">
+      Integración con el microservicio <code>/api/products</code>
+    </p>
+  </header>
 
+  <!-- Mensajes temporales -->
   @if (error(); as errorMessage) {
-    <p class="error" role="alert">{{ errorMessage }}</p>
-  } @if (success(); as successMessage) {
-    <p class="success" role="status">{{ successMessage }}</p>
+    <p class="alert alert-error" role="alert">
+      <span class="alert-icon" aria-hidden="true">⚠</span>
+      {{ errorMessage }}
+    </p>
+  }
+  @if (success(); as successMessage) {
+    <p class="alert alert-success" role="status">
+      <span class="alert-icon" aria-hidden="true">✓</span>
+      {{ successMessage }}
+    </p>
   }
 
-  <form class="product-form" (submit)="onSubmit($event)">
-    <label>
-      Nombre
-      <input
-        type="text"
-        placeholder="Nombre del producto"
-        [value]="formName()"
-        (input)="updateName($any($event.target).value)"
-        required
-      />
-    </label>
-    <label>
-      Precio
-      <input
-        type="number"
-        min="0"
-        step="0.01"
-        [value]="formPrice()"
-        (input)="updatePrice($any($event.target).value)"
-        required
-      />
-    </label>
-    <div class="form-actions">
-      <button type="submit">
-        {{ editingId() === null ? 'Crear' : 'Guardar cambios' }}
-      </button>
-      @if (editingId() !== null) {
-        <button type="button" class="secondary" (click)="cancelEdit()">Cancelar</button>
-      }
+  <!-- Formulario -->
+  <section class="card form-card">
+    <div class="card-header">
+      <h2>{{ editingId() === null ? 'Nuevo producto' : 'Editando producto' }}</h2>
+      <p class="card-hint">
+        {{ editingId() === null ? 'Añade un producto al catálogo' : 'Actualiza los datos y guarda' }}
+      </p>
     </div>
-  </form>
 
-  @if (busy()) {
-    <div class="curtain" role="status" aria-live="polite">
+    <form class="product-form" (submit)="onSubmit($event)">
+      <label class="field">
+        <span class="field-label">Nombre</span>
+        <input
+          type="text"
+          class="field-input"
+          placeholder="p. ej. Café de especialidad"
+          [value]="formName()"
+          (input)="updateName($any($event.target).value)"
+          required
+        />
+      </label>
+
+      <label class="field">
+        <span class="field-label">Precio</span>
+        <input
+          type="number"
+          class="field-input"
+          min="0"
+          step="0.01"
+          placeholder="0,00"
+          [value]="formPrice()"
+          (input)="updatePrice($any($event.target).value)"
+          required
+        />
+      </label>
+
+      <div class="form-actions">
+        @if (editingId() !== null) {
+          <button type="button" class="btn btn-secondary" (click)="cancelEdit()">Cancelar</button>
+        }
+        <button type="submit" class="btn btn-primary">
+          {{ editingId() === null ? 'Crear producto' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Listado -->
+  <section class="card table-card">
+    <div class="card-header">
+      <h2>Listado</h2>
+      <span class="count-chip">{{ products().length }} producto{{ products().length === 1 ? '' : 's' }}</span>
+    </div>
+
+    @if (products().length === 0 && !loading()) {
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">🗂️</span>
+        <p class="empty-title">No hay productos todavía</p>
+        <p class="empty-hint">Crea el primero con el formulario de arriba.</p>
+      </div>
+    } @else if (!loading()) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Nombre</th>
+              <th scope="col" class="cell-price">Precio</th>
+              <th scope="col">Creado</th>
+              <th scope="col" class="cell-actions">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of products(); track product.id) {
+              <tr [class.editing]="editingId() === product.id">
+                <td><span class="id-badge">#{{ product.id }}</span></td>
+                <td class="cell-name">{{ product.name }}</td>
+                <td class="cell-price price">{{ formatPrice(product.price) }}</td>
+                <td class="cell-muted">{{ formatDate(product.createdAt) }}</td>
+                <td class="cell-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="startEdit(product)">Editar</button>
+                  <button type="button" class="btn btn-danger btn-sm" (click)="remove(product)">Eliminar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>
+
+<!-- Cortina de carga: cubre toda la pantalla mientras hay peticiones en vuelo. -->
+@if (busy()) {
+  <div class="curtain" role="status" aria-live="polite">
+    <div class="curtain-panel">
       <div class="curtain-spinner" aria-hidden="true"></div>
       <p class="curtain-text">Cargando…</p>
     </div>
-  }
-
-  @if (products().length === 0 && !loading()) {
-    <p>No hay productos todavía. Crea el primero con el formulario.</p>
-  } @else if (!loading()) {
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Nombre</th>
-          <th>Precio</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (product of products(); track product.id) {
-          <tr>
-            <td>{{ product.id }}</td>
-            <td>{{ product.name }}</td>
-            <td>{{ product.price.toFixed(2) }}</td>
-            <td>
-              <button type="button" (click)="startEdit(product)">Editar</button>
-              <button type="button" class="danger" (click)="remove(product)">Eliminar</button>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  }
-</main>
+  </div>
+}

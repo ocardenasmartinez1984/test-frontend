@@ -98,6 +98,20 @@ export class App {
     });
   }
 
+  protected formatPrice(price: number): string {
+    return new Intl.NumberFormat('es-ES', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(price);
+  }
+
+  protected formatDate(value: string): string {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+      ? '—'
+      : new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  }
+
   protected updateName(value: string): void {
     this.formName.set(value);
   }

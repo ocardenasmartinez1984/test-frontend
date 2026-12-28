@@ -1,4 +1,105 @@
+/* ---------------------------------------------------------------------------
+   Estilos globales: tokens de diseño + base tipográfica y de accesibilidad.
+   El componente raíz (app.css) consume estas variables.
+   --------------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light dark;
+
+  /* Paleta */
+  --bg: #eef1f6;
+  --bg-accent-1: #c7d2fe;
+  --bg-accent-2: #dbeafe;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --surface-border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+
+  --brand: #4f46e5;
+  --brand-strong: #4338ca;
+  --brand-soft: #eef2ff;
+
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --danger-strong: #b91c1c;
+
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --success-strong: #065f46;
+
+  /* Formas y sombras */
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow: 0 10px 30px -12px rgb(15 23 42 / 0.18);
+  --shadow-lg: 0 24px 60px -20px rgb(15 23 42 / 0.28);
+
+  --ring: 0 0 0 4px rgb(79 70 229 / 0.25);
+
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1020;
+    --bg-accent-1: #1e1b4b;
+    --bg-accent-2: #0f2a4a;
+    --surface: #151c2e;
+    --surface-muted: #1c2438;
+    --surface-border: #2a3550;
+    --text: #e6ebf5;
+    --text-muted: #94a3b8;
+
+    --brand: #818cf8;
+    --brand-strong: #a5b4fc;
+    --brand-soft: rgb(129 140 248 / 0.14);
+
+    --danger-soft: rgb(220 38 38 / 0.16);
+    --danger-strong: #fca5a5;
+    --success-soft: rgb(5 150 105 / 0.16);
+    --success-strong: #6ee7b7;
+
+    --shadow: 0 10px 30px -12px rgb(0 0 0 / 0.6);
+    --shadow-lg: 0 24px 60px -20px rgb(0 0 0 / 0.7);
+    --ring: 0 0 0 4px rgb(129 140 248 / 0.3);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  background: #f9fafb;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--text);
+  background:
+    radial-gradient(1100px 600px at 15% -10%, var(--bg-accent-1), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, var(--bg-accent-2), transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--brand);
+  color: white;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
