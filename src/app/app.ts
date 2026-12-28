@@ -1,30 +1,20 @@
-import { DatePipe } from '@angular/common';
 import { Component, inject, signal, WritableSignal } from '@angular/core';
 
 import { Product, ProductRequest } from './models/product';
-import { Message } from './models/message';
-import { MessageService } from './services/message.service';
 import { ProductService } from './services/product.service';
 import { LoadingService } from './services/loading.service';
 
 @Component({
   selector: 'app-root',
-  imports: [DatePipe],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
   private readonly productService = inject(ProductService);
-  private readonly messageService = inject(MessageService);
   private readonly loadingService = inject(LoadingService);
 
   /** Cierto mientras hay peticiones HTTP en vuelo: controla la cortina. */
   protected readonly busy = this.loadingService.busy;
-
-  protected readonly messages = signal<Message[]>([]);
-  protected readonly messageDraft = signal('');
-  protected readonly messageError = signal<string | null>(null);
-  protected readonly messageSuccess = signal<string | null>(null);
 
   protected readonly products = signal<Product[]>([]);
   protected readonly loading = signal(true);
@@ -39,32 +29,6 @@ export class App {
 
   constructor() {
     this.refresh();
-    this.messageService.received$.subscribe((message) => {
-      this.messages.update((current) => [...current, message]);
-    });
-  }
-
-  protected updateDraft(value: string): void {
-    this.messageDraft.set(value);
-  }
-
-  protected sendMessage(event: Event): void {
-    event.preventDefault();
-    const content = this.messageDraft().trim();
-    if (content === '') {
-      return;
-    }
-    this.messageService.send(content).subscribe({
-      next: () => {
-        this.messageDraft.set('');
-        this.flash(this.messageSuccess, 'Mensaje enviado a Kafka');
-      },
-      error: () =>
-        this.flash(
-          this.messageError,
-          'No se pudo enviar el mensaje al backend/Kafka',
-        ),
-    });
   }
 
   protected refresh(): void {

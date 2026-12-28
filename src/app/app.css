@@ -87,32 +87,6 @@ td button {
   margin-right: 0.5rem;
 }
 
-.messages {
-  margin-top: 2.5rem;
-}
-
-.messages form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.message-list {
-  list-style: none;
-  padding: 0;
-}
-
-.message-list li {
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.message-list .time {
-  color: #6b7280;
-  font-size: 0.75rem;
-  margin-right: 0.75rem;
-}
-
 /* Cortina de carga: cubre toda la pantalla mientras hay peticiones en vuelo. */
 .curtain {
   position: fixed;
