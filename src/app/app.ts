@@ -36,10 +36,12 @@ export class App {
   protected refresh(): void {
     this.productService.list().subscribe({
       next: (products) => {
+        console.info(`[App] Productos cargados: ${products.length}`);
         this.products.set(products);
         this.loading.set(false);
       },
       error: (err) => {
+        console.error('[App] Fallo al cargar productos', err);
         this.flash(this.error, this.errorMessage(err), 6000);
         this.loading.set(false);
       },
@@ -65,11 +67,15 @@ export class App {
 
     call.subscribe({
       next: () => {
+        console.info(`[App] Producto ${creating ? 'creado' : 'actualizado'}: ${request.name}`);
         this.cancelEdit();
         this.flash(this.success, creating ? 'Producto creado' : 'Producto actualizado');
         this.refresh();
       },
-      error: (err) => this.flash(this.error, this.errorMessage(err), 6000),
+      error: (err) => {
+        console.error(`[App] Fallo al ${creating ? 'crear' : 'actualizar'} producto`, err);
+        this.flash(this.error, this.errorMessage(err), 6000);
+      },
     });
   }
 
@@ -88,13 +94,17 @@ export class App {
   protected remove(product: Product): void {
     this.productService.remove(product.id).subscribe({
       next: () => {
+        console.info(`[App] Producto eliminado: ${product.name} (id ${product.id})`);
         if (this.editingId() === product.id) {
           this.cancelEdit();
         }
         this.flash(this.success, `Producto "${product.name}" eliminado`);
         this.refresh();
       },
-      error: (err) => this.flash(this.error, this.errorMessage(err), 6000),
+      error: (err) => {
+        console.error(`[App] Fallo al eliminar producto ${product.id}`, err);
+        this.flash(this.error, this.errorMessage(err), 6000);
+      },
     });
   }
 
